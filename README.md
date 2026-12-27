@@ -36,5 +36,7 @@ to sign in through a web page (OAuth) can't connect.
 What the assistant reads goes to the company that runs it. Check that your
 organization allows that before you connect one.
 
+The tests in [`tests/`](tests/README.md) run the tools in a real MissionFlow.
+
 The [plugins documentation](../../../docs/admin/plugins.md#endpoints) explains
 endpoints.
