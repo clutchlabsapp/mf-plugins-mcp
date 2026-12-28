@@ -9,11 +9,12 @@ It has two addresses, and both start turned off:
 | Endpoint | Tools |
 | --- | --- |
 | **Look things up** (`/api/plugins/mcp/read`) | `find_person`, `read_record`, `list_records` |
-| **Look things up, and add tasks and notes** (`/api/plugins/mcp/write`) | The same three, plus `add_task` and `add_note` |
+| **Look things up, add tasks and notes, and change tasks** (`/api/plugins/mcp/write`) | The same three, plus `add_task`, `add_note`, and `update_task` |
 
 The tools reach people, groups, initiatives, participation, tasks, and
-interactions. They don't reach gifts. Nothing can change or delete an existing
-record.
+interactions. They don't reach gifts. `update_task` can change a task's subject, status,
+priority, due date, notes, and person. Nothing can change any other record, or
+delete one.
 
 ## Trying the plugin
 
@@ -34,6 +35,8 @@ to sign in through a web page (OAuth) can't connect.
 
 What the assistant reads goes to the company that runs it. Check that your
 organization allows that before you connect one.
+
+The tests in [`tests/`](tests/README.md) run the tools in a real MissionFlow.
 
 The [plugins documentation](../../../docs/admin/plugins.md#endpoints) explains
 endpoints.

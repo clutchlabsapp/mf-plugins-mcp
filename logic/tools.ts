@@ -22,6 +22,7 @@ function known(object: string) {
 
 const looks = { readOnlyHint: true }
 const adds = { readOnlyHint: false, destructiveHint: false }
+const changes = { readOnlyHint: false, destructiveHint: true }
 
 export const readTools: Tool[] = [
   {
@@ -95,6 +96,35 @@ export const writeTools: Tool[] = [
       need(input, "subject")
       const { subject, person, dueDate, notes } = input
       return slim(records.create("task", { subject, person, dueDate, notes, status: "open" }))
+    },
+  },
+  {
+    name: "update_task",
+    description:
+      "Change a task's subject, status, priority, due date, notes, or person. Only the fields given change. " +
+      "Statuses: open, inProgress, waiting, done, cancelled. Priorities: low, normal, high.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        id: text("The task's id, from list_records"),
+        subject: text("What to do"),
+        status: text("The new status, such as inProgress or done"),
+        priority: text("low, normal, or high"),
+        dueDate: day("When it's due"),
+        notes: text("Details, which replace the ones there"),
+        person: id,
+      },
+      required: ["id"],
+    },
+    annotations: changes,
+    run(input) {
+      need(input, "id")
+      const data: Record<string, unknown> = {}
+      for (const key of ["subject", "status", "priority", "dueDate", "notes", "person"]) {
+        if (input[key] !== undefined) data[key] = input[key]
+      }
+      if (!Object.keys(data).length) throw new Error("Give at least one field to change")
+      return slim(records.update("task", input.id, data))
     },
   },
   {
