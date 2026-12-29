@@ -2,8 +2,8 @@
   "format": 1,
   "id": "mcp",
   "name": "AI Assistant Tools",
-  "version": "1.1.0",
-  "description": "Lets an AI assistant look things up in MissionFlow over MCP, and add tasks and notes and change tasks if you allow it.",
+  "version": "1.2.0",
+  "description": "Lets an AI assistant look things up in MissionFlow over MCP, and add tasks to any initiative and add notes and change tasks if you allow it.",
   "author": "MissionFlow",
   "minMissionFlowVersion": "v2026.12.21",
   "permissions": [

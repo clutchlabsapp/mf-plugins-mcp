@@ -58,7 +58,7 @@ Given('the plugin is turned on', async ({ page }) => {
 // ---------- records ----------
 
 /** Fills in a record form by the labels on screen. */
-async function fill(form: Locator, values: Record<string, string>) {
+export async function fill(form: Locator, values: Record<string, string>) {
   for (const [label, cell] of Object.entries(values)) {
     if (cell === '') continue
     const value = valueOf(cell)

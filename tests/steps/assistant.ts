@@ -7,6 +7,7 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { Given, Then, When } from '../harness/fixtures.ts'
 import { PLUGIN, PLUGIN_FOLDER } from '../harness/plugin.ts'
+import { fill } from './mission-flow.ts'
 
 const manifest = JSON.parse(readFileSync(join(PLUGIN_FOLDER, 'mission-flow-plugin.json'), 'utf8'))
 const endpoints: { id: string; title: string }[] = manifest.endpoints
@@ -22,6 +23,7 @@ function endpointId(title: string): string {
 // the token sentence starts it afresh.
 let token = ''
 let tasks = new Map<string, string>()
+let initiatives = new Map<string, string>()
 let last: { text: string; isError: boolean } = { text: '', isError: false }
 
 const pluginRow = (page: Page) => page.locator('tbody tr', { hasText: PLUGIN.name }).first()
@@ -39,6 +41,7 @@ Given('the endpoint {string} is turned on', async ({ page }, title: string) => {
 Given('the assistant has an API token for {string}', async ({ page }, user: string) => {
   token = ''
   tasks = new Map()
+  initiatives = new Map()
   await page.goto('/admin/tokens')
   await page.waitForLoadState('networkidle')
   await page.getByRole('button', { name: 'New Token' }).click()
@@ -73,9 +76,31 @@ function idOf(subject: string): string {
   return id
 }
 
+/** An initiative's id, which the scenario created it as staff would. */
+function initiativeId(name: string): string {
+  const id = initiatives.get(name)
+  if (!id) throw new Error(`No initiative called "${name}" was created`)
+  return id
+}
+
 When('the assistant adds the task {string}', ({ request }, subject: string) => call(request, 'add_task', { subject }))
 
 When('the assistant adds a task:', ({ request }, table: DataTable) => call(request, 'add_task', table.rowsHash()))
+
+// An initiative is a MissionFlow record of its own, so a scenario makes one the
+// way staff do, through the form, and remembers the id MissionFlow opened.
+When('I create an initiative:', async ({ page }, table: DataTable) => {
+  const values = table.rowsHash()
+  await page.goto('/o/initiative/new')
+  await page.waitForLoadState('networkidle')
+  await fill(page.locator('form.record-form'), values)
+  await page.locator('.page-header').getByRole('button', { name: 'Save' }).click()
+  await expect(page).toHaveURL(/\/o\/initiative\/[0-9a-f-]{36}$/i)
+  initiatives.set(values.Name, page.url().match(/\/o\/initiative\/([0-9a-f-]{36})$/i)![1])
+})
+
+When('the assistant adds the task {string} to the initiative {string}', ({ request }, subject: string, name: string) =>
+  call(request, 'add_task', { subject, initiative: initiativeId(name) }))
 
 When('the assistant changes the task {string}:', ({ request }, subject: string, table: DataTable) =>
   call(request, 'update_task', { id: idOf(subject), ...table.rowsHash() }))

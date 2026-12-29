@@ -7,6 +7,7 @@ const operators = ["eq", "ne", "lt", "lte", "gt", "gte", "contains", "startsWith
 const text = (description: string) => ({ type: "string", description })
 const day = (description: string) => ({ type: "string", description: description + ", as YYYY-MM-DD" })
 const id = text("A person's id, from find_person")
+const initiativeId = text("An initiative's id, from list_records")
 
 const slim = (record: any) => ({ id: record.id, ...record.data })
 
@@ -85,17 +86,17 @@ export const readTools: Tool[] = [
 export const writeTools: Tool[] = [
   {
     name: "add_task",
-    description: "Add an open task, for a person if one is given.",
+    description: "Add an open task, for a person if one is given, and in an initiative if one is given.",
     inputSchema: {
       type: "object",
-      properties: { subject: text("What to do"), person: id, dueDate: day("When it's due"), notes: text("Details") },
+      properties: { subject: text("What to do"), person: id, initiative: initiativeId, dueDate: day("When it's due"), notes: text("Details") },
       required: ["subject"],
     },
     annotations: adds,
     run(input) {
       need(input, "subject")
-      const { subject, person, dueDate, notes } = input
-      return slim(records.create("task", { subject, person, dueDate, notes, status: "open" }))
+      const { subject, person, initiative, dueDate, notes } = input
+      return slim(records.create("task", { subject, person, initiative, dueDate, notes, status: "open" }))
     },
   },
   {
