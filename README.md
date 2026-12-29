@@ -9,13 +9,14 @@ It has two addresses, and both start turned off:
 | Endpoint | Tools |
 | --- | --- |
 | **Look things up** (`/api/plugins/mcp/read`) | `find_person`, `read_record`, `list_records` |
-| **Look things up, add tasks and notes, and change tasks** (`/api/plugins/mcp/write`) | The same three, plus `add_task`, `add_note`, and `update_task` |
+| **Look things up, add people, tasks and notes, change tasks** (`/api/plugins/mcp/write`) | The same three, plus `add_task`, `add_person`, `update_task`, and `add_note` |
 
 The tools reach people, groups, initiatives, participation, tasks, and
-interactions. They don't reach gifts. `add_task` can put a task in any initiative,
-and for a person if one is given. `update_task` can change a task's subject, status,
-priority, due date, notes, and person. Nothing can change any other record, or
-delete one.
+interactions. They don't reach gifts. `add_person` can create a person with any
+of their fields, except Full Name, which MissionFlow works out from the first
+and last name. `add_task` can put a task in any initiative, and for a person if
+one is given. `update_task` can change a task's subject, status, priority, due
+date, notes, and person. Nothing can change any other record, or delete one.
 
 ## Trying the plugin
 

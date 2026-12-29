@@ -5,7 +5,7 @@ Feature: An assistant changes tasks with update_task
   Background:
     Given I am logged in as the administrator
     And the plugin is turned on
-    And the endpoint "Look things up, add tasks and notes, and change tasks" is turned on
+    And the endpoint "Look things up, add people, tasks and notes, change tasks" is turned on
     And the assistant has an API token for "Administrator"
 
   Scenario: The assistant moves a task to In Progress
@@ -53,10 +53,11 @@ Feature: An assistant changes tasks with update_task
       | find_person  |
       | read_record  |
       | list_records |
-    And the endpoint "Look things up, add tasks and notes, and change tasks" offers these tools:
+    And the endpoint "Look things up, add people, tasks and notes, change tasks" offers these tools:
       | find_person  |
       | read_record  |
       | list_records |
       | add_task     |
+      | add_person   |
       | update_task  |
       | add_note     |

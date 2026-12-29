@@ -8,6 +8,7 @@ const text = (description: string) => ({ type: "string", description })
 const day = (description: string) => ({ type: "string", description: description + ", as YYYY-MM-DD" })
 const id = text("A person's id, from find_person")
 const initiativeId = text("An initiative's id, from list_records")
+const groupId = text("A group's id, from list_records")
 
 const slim = (record: any) => ({ id: record.id, ...record.data })
 
@@ -97,6 +98,42 @@ export const writeTools: Tool[] = [
       need(input, "subject")
       const { subject, person, initiative, dueDate, notes } = input
       return slim(records.create("task", { subject, person, initiative, dueDate, notes, status: "open" }))
+    },
+  },
+  {
+    name: "add_person",
+    description:
+      "Adds a person. Give their first and last name, plus any of their other fields: pronouns, how their name is pronounced, email, phone, what type of person they are, whether not to contact them, notes, and their primary group (by its id). Full Name is worked out from the first and last name, so don't send it. " +
+      "Types: supporter, volunteer, staff, board, participant, other.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        firstName: text("The person's first name"),
+        lastName: text("The person's last name"),
+        pronouns: {
+          type: "string",
+          description: "The person's pronouns",
+          enum: ["they/them", "she/her", "he/him", "she/they", "he/they"],
+        },
+        namePronunciation: text("How the person's name is pronounced"),
+        email: text("The person's email address"),
+        phone: text("The person's phone number"),
+        personType: {
+          type: "string",
+          description: "What kind of person this is",
+          enum: ["supporter", "volunteer", "staff", "board", "participant", "other"],
+        },
+        doNotContact: { type: "boolean", description: "True means the person should not be contacted" },
+        notes: text("Free text about the person"),
+        primaryGroup: groupId,
+      },
+      required: ["firstName", "lastName"],
+    },
+    annotations: adds,
+    run(input) {
+      need(input, "firstName", "lastName")
+      const { firstName, lastName, pronouns, namePronunciation, email, phone, personType, doNotContact, notes, primaryGroup } = input
+      return slim(records.create("person", { firstName, lastName, pronouns, namePronunciation, email, phone, personType, doNotContact, notes, primaryGroup }))
     },
   },
   {

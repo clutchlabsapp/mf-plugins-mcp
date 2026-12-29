@@ -24,6 +24,8 @@ function endpointId(title: string): string {
 let token = ''
 let tasks = new Map<string, string>()
 let initiatives = new Map<string, string>()
+let groups = new Map<string, string>()
+let people = new Map<string, string>()
 let last: { text: string; isError: boolean } = { text: '', isError: false }
 
 const pluginRow = (page: Page) => page.locator('tbody tr', { hasText: PLUGIN.name }).first()
@@ -42,6 +44,8 @@ Given('the assistant has an API token for {string}', async ({ page }, user: stri
   token = ''
   tasks = new Map()
   initiatives = new Map()
+  groups = new Map()
+  people = new Map()
   await page.goto('/admin/tokens')
   await page.waitForLoadState('networkidle')
   await page.getByRole('button', { name: 'New Token' }).click()
@@ -62,12 +66,13 @@ async function send(request: any, endpoint: string, method: string, params: obje
   return (await answer.json()).result
 }
 
-/** A cell such as `inProgress` is sent as it is. The task a scenario names is
+/** A cell such as `inProgress` is sent as it is. A record a scenario names is
  *  sent by its id, which the assistant would have looked up. */
-async function call(request: any, tool: string, args: Record<string, string>) {
-  const result = await send(request, endpointId('Look things up, add tasks and notes, and change tasks'), 'tools/call', { name: tool, arguments: args })
+async function call(request: any, tool: string, args: Record<string, unknown>) {
+  const result = await send(request, endpointId('Look things up, add people, tasks and notes, change tasks'), 'tools/call', { name: tool, arguments: args })
   last = { text: result.content[0].text, isError: !!result.isError }
-  if (tool === 'add_task' && !last.isError) tasks.set(args.subject, JSON.parse(last.text).id)
+  if (tool === 'add_task' && !last.isError) tasks.set(args.subject as string, JSON.parse(last.text).id)
+  if (tool === 'add_person' && !last.isError) people.set(`${args.firstName} ${args.lastName}`, JSON.parse(last.text).id)
 }
 
 function idOf(subject: string): string {
@@ -102,6 +107,40 @@ When('I create an initiative:', async ({ page }, table: DataTable) => {
 When('the assistant adds the task {string} to the initiative {string}', ({ request }, subject: string, name: string) =>
   call(request, 'add_task', { subject, initiative: initiativeId(name) }))
 
+// A group is a record of its own too, so a scenario makes one the same way.
+When('I create a group:', async ({ page }, table: DataTable) => {
+  const values = table.rowsHash()
+  await page.goto('/o/group/new')
+  await page.waitForLoadState('networkidle')
+  await fill(page.locator('form.record-form'), values)
+  await page.locator('.page-header').getByRole('button', { name: 'Save' }).click()
+  await expect(page).toHaveURL(/\/o\/group\/[0-9a-f-]{36}$/i)
+  groups.set(values.Name, page.url().match(/\/o\/group\/([0-9a-f-]{36})$/i)![1])
+})
+
+/** A group's id, which the scenario created it as staff would. */
+function groupId(name: string): string {
+  const id = groups.get(name)
+  if (!id) throw new Error(`No group called "${name}" was created`)
+  return id
+}
+
+// A person's own fields are sent as the scenario writes them, except a lookup
+// field such as Primary Group, which is sent as the group's id.
+When('the assistant adds a person:', async ({ request }, table: DataTable) => {
+  const args: Record<string, unknown> = { ...table.rowsHash() }
+  if (typeof args.primaryGroup === 'string') args.primaryGroup = groupId(args.primaryGroup)
+  if (typeof args.doNotContact === 'string') args.doNotContact = args.doNotContact === 'true'
+  await call(request, 'add_person', args)
+})
+
+/** A person's id, which the assistant got by adding them. */
+function personId(name: string): string {
+  const id = people.get(name)
+  if (!id) throw new Error(`The assistant hasn't added a person called "${name}"`)
+  return id
+}
+
 When('the assistant changes the task {string}:', ({ request }, subject: string, table: DataTable) =>
   call(request, 'update_task', { id: idOf(subject), ...table.rowsHash() }))
 
@@ -127,13 +166,32 @@ const openTask = async (page: Page, subject: string) => {
   await page.waitForLoadState('networkidle')
 }
 
-/** The task's page, field by field, by the labels on screen. */
-Then('the task {string} shows:', async ({ page }, subject: string, table: DataTable) => {
-  await openTask(page, subject)
+/** A person's page. The page's title is their Full Name, which MissionFlow
+ *  works out from the first and last name, so opening on it proves that. */
+const openPerson = async (page: Page, name: string) => {
+  await page.goto(`/o/person/${personId(name)}`)
+  await page.waitForLoadState('networkidle')
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(name)
+}
+
+/** A record's page, field by field, by the labels on screen. */
+const showsFields = async (page: Page, table: DataTable) => {
   for (const [label, value] of Object.entries(table.rowsHash())) {
     const field = page.locator('.field', { has: page.locator('label', { hasText: new RegExp(`^\\s*${label}\\b`) }) })
     await expect(field.locator('> div').first()).toHaveText(value)
   }
+}
+
+/** The task's page, field by field, by the labels on screen. */
+Then('the task {string} shows:', async ({ page }, subject: string, table: DataTable) => {
+  await openTask(page, subject)
+  await showsFields(page, table)
+})
+
+/** The person's page, field by field, by the labels on screen. */
+Then('the person {string} shows:', async ({ page }, name: string, table: DataTable) => {
+  await openPerson(page, name)
+  await showsFields(page, table)
 })
 
 Then('the task {string}\'s history says {string} went from {string} to {string} by {string}', async ({ page }, subject: string, what: string, from: string, to: string, by: string) => {

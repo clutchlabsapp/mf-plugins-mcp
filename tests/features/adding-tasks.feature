@@ -6,7 +6,7 @@ Feature: An assistant adds tasks to initiatives with add_task
   Background:
     Given I am logged in as the administrator
     And the plugin is turned on
-    And the endpoint "Look things up, add tasks and notes, and change tasks" is turned on
+    And the endpoint "Look things up, add people, tasks and notes, change tasks" is turned on
     And the assistant has an API token for "Administrator"
 
   Scenario: The assistant adds a task to an initiative
