@@ -5,7 +5,7 @@ Feature: An assistant changes tasks with update_task
   Background:
     Given I am logged in as the administrator
     And the plugin is turned on
-    And the endpoint "Look things up, add people, tasks and notes, change tasks" is turned on
+    And the endpoint "Look things up, add, change and delete records" is turned on
     And the assistant has an API token for "Administrator"
 
   Scenario: The assistant moves a task to In Progress
@@ -61,16 +61,21 @@ Feature: An assistant changes tasks with update_task
     Then the assistant is told "Record not found"
 
   Scenario: Only the endpoint that can change records offers update_task
-    Given the endpoint "Look things up" is turned on
     Then the endpoint "Look things up" offers these tools:
-      | find_person  |
-      | read_record  |
-      | list_records |
-    And the endpoint "Look things up, add people, tasks and notes, change tasks" offers these tools:
-      | find_person  |
-      | read_record  |
-      | list_records |
-      | add_task     |
-      | add_person   |
-      | update_task  |
-      | add_note     |
+      | list_objects    |
+      | describe_object |
+      | read_record     |
+      | list_records    |
+      | find_person     |
+    And the endpoint "Look things up, add, change and delete records" offers these tools:
+      | list_objects    |
+      | describe_object |
+      | read_record     |
+      | list_records    |
+      | find_person     |
+      | create_record   |
+      | update_record   |
+      | add_task        |
+      | add_person      |
+      | add_note        |
+      | update_task     |

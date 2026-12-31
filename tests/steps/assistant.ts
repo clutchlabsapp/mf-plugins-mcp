@@ -69,9 +69,10 @@ async function send(request: any, endpoint: string, method: string, params: obje
 /** A cell such as `inProgress` is sent as it is. A record a scenario names is
  *  sent by its id, which the assistant would have looked up. */
 async function call(request: any, tool: string, args: Record<string, unknown>) {
-  const result = await send(request, endpointId('Look things up, add people, tasks and notes, change tasks'), 'tools/call', { name: tool, arguments: args })
+  const result = await send(request, endpointId('Look things up, add, change and delete records'), 'tools/call', { name: tool, arguments: args })
   last = { text: result.content[0].text, isError: !!result.isError }
   if (tool === 'add_task' && !last.isError) tasks.set(args.subject as string, JSON.parse(last.text).id)
+  if (tool === 'create_record' && args.object === 'task' && !last.isError) tasks.set((args.data as any).subject, JSON.parse(last.text).id)
   if (tool === 'add_person' && !last.isError) people.set(`${args.firstName} ${args.lastName}`, JSON.parse(last.text).id)
 }
 
@@ -148,6 +149,39 @@ When('the assistant changes nothing on the task {string}', ({ request }, subject
   call(request, 'update_task', { id: idOf(subject) }))
 
 When('the assistant calls {string} with:', ({ request }, tool: string, table: DataTable) => call(request, tool, table.rowsHash()))
+
+// The general tools, which take an object's API name and its fields' values.
+When('the assistant adds a {string} record:', ({ request }, object: string, table: DataTable) =>
+  call(request, 'create_record', { object, data: table.rowsHash() }))
+
+When('the assistant changes the task {string} with update_record:', ({ request }, subject: string, table: DataTable) =>
+  call(request, 'update_record', { object: 'task', id: idOf(subject), data: table.rowsHash() }))
+
+When('the assistant deletes the task {string}', ({ request }, subject: string) =>
+  call(request, 'delete_record', { object: 'task', id: idOf(subject) }))
+
+When('the assistant reads the task {string}', ({ request }, subject: string) =>
+  call(request, 'read_record', { object: 'task', id: idOf(subject) }))
+
+When('the assistant calls {string} for the object {string}', ({ request }, tool: string, object: string) =>
+  call(request, tool, { object }))
+
+When('the assistant calls {string}', ({ request }, tool: string) => call(request, tool, {}))
+
+Then('the answer includes {string}', async ({}, text: string) => {
+  expect(last.isError, last.text).toBe(false)
+  expect(last.text).toContain(text)
+})
+
+/** Ticks a box in Setup › Plugins › Access, as an administrator would. */
+Given('the plugin may delete {string} records', async ({ page }, label: string) => {
+  await page.goto('/admin/plugins')
+  await page.waitForLoadState('networkidle')
+  await pluginRow(page).getByRole('button', { name: 'Access' }).click()
+  await page.getByRole('checkbox', { name: `Delete: ${label}`, exact: true }).check()
+  await page.getByRole('button', { name: 'Save', exact: true }).click()
+  await page.waitForLoadState('networkidle')
+})
 
 Then('the assistant is told {string}', async ({}, text: string) => {
   expect(last.isError).toBe(true)

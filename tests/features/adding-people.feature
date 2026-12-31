@@ -6,7 +6,7 @@ Feature: An assistant adds people with add_person
   Background:
     Given I am logged in as the administrator
     And the plugin is turned on
-    And the endpoint "Look things up, add people, tasks and notes, change tasks" is turned on
+    And the endpoint "Look things up, add, change and delete records" is turned on
     And the assistant has an API token for "Administrator"
 
   Scenario: The assistant adds a person with their fields

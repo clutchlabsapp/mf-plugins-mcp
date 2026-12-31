@@ -6,6 +6,8 @@ export interface Tool {
   description: string
   inputSchema: object
   annotations: { readOnlyHint: boolean; destructiveHint?: boolean }
+  /** Whether the tool is offered now, such as only while the plugin may delete somewhere. */
+  offered?(): boolean
   run(input: any): unknown
 }
 
@@ -16,7 +18,7 @@ const json = (body: object, status = 200) => ({ status, body })
 const problem = (id: unknown, code: number, message: string, status = 200) =>
   json({ jsonrpc: "2.0", id: id ?? null, error: { code, message } }, status)
 
-export function answer(request: any, tools: Tool[]) {
+export function answer(request: any, all: Tool[]) {
   let message: any
   try {
     message = JSON.parse(request.body)
@@ -27,6 +29,7 @@ export function answer(request: any, tools: Tool[]) {
     return problem(null, -32600, "Send one JSON-RPC 2.0 request", 400)
   }
   const { id, method, params } = message
+  const tools = all.filter((tool) => !tool.offered || tool.offered())
   // A message without an id is a notification, which gets no answer.
   if (id === undefined) return { status: 202 }
 
@@ -44,7 +47,7 @@ export function answer(request: any, tools: Tool[]) {
     case "ping":
       return json({ jsonrpc: "2.0", id, result: {} })
     case "tools/list":
-      return json({ jsonrpc: "2.0", id, result: { tools: tools.map(({ run, ...tool }) => tool) } })
+      return json({ jsonrpc: "2.0", id, result: { tools: tools.map(({ run, offered, ...tool }) => tool) } })
     case "tools/call": {
       const tool = tools.find((t) => t.name === params?.name)
       if (!tool) return problem(id, -32602, `No such tool: ${params?.name}`)
