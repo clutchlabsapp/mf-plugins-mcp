@@ -2,14 +2,19 @@
 # build-image.ts builds it, and each scenario starts a container from it.
 ARG MF_IMAGE
 ARG MF_COMMIT
+ARG MF_VERSION
 
 # People install plugins from public git addresses, which a test shouldn't
 # depend on. MissionFlow's own test tool installs one from a folder instead,
 # with the same checks. It comes from the commit MF_IMAGE was built from, so
 # the two always agree about the database.
+# It's told the image's version, which a plugin's minMissionFlowVersion is
+# checked against.
 FROM golang:1.27-alpine AS tool
 ARG MF_COMMIT
-RUN CGO_ENABLED=0 go install "github.com/clutchlabsapp/mission-flow/server/cmd/usertesting@${MF_COMMIT}"
+ARG MF_VERSION
+RUN CGO_ENABLED=0 go install -ldflags "-X github.com/clutchlabsapp/mission-flow/server/internal/version.Number=${MF_VERSION}" \
+    "github.com/clutchlabsapp/mission-flow/server/cmd/usertesting@${MF_COMMIT}"
 
 FROM ${MF_IMAGE}
 COPY --from=tool /go/bin/usertesting /usr/local/bin/usertesting
