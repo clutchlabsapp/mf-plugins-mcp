@@ -8,13 +8,25 @@ It has two addresses, and both start turned off:
 
 | Endpoint | Tools |
 | --- | --- |
-| **Look things up** (`/api/plugins/mcp/read`) | `find_person`, `read_record`, `list_records` |
-| **Look things up, add tasks and notes, and change tasks** (`/api/plugins/mcp/write`) | The same three, plus `add_task`, `add_note`, and `update_task` |
+| **Look things up** (`/api/plugins/mcp/read`) | `list_objects`, `describe_object`, `read_record`, `list_records`, and the shortcut `find_person` |
+| **Look things up, add, change and delete records** (`/api/plugins/mcp/write`) | The same, plus `create_record`, `update_record`, `delete_record`, and the shortcuts `add_task`, `add_person`, `add_note`, and `update_task` |
 
-The tools reach people, groups, initiatives, participation, tasks, and
-interactions. They don't reach gifts. `update_task` can change a task's subject, status,
-priority, due date, notes, and person. Nothing can change any other record, or
-delete one.
+No object or field is built into the tools. They work on every object the
+plugin may use: the ones it asks for (people, groups, initiatives,
+participation, tasks, and interactions) and any an administrator gives it in
+**Setup › Plugins › Access**. There, Read lets the assistant look things up,
+Change lets it add and change records, and Delete lets it move records to the
+recycle bin. `delete_record` is offered only once some object allows Delete.
+
+`describe_object` gives an object's fields, which ones the assistant may set,
+and each picklist's choices, as MissionFlow has them now. A choice can be given
+by its label, such as "In Progress". When a value isn't one of a field's
+choices, or a field can't be set, or an object isn't allowed, the assistant is
+told what it can choose, so it can ask the user which one they mean.
+
+The shortcuts call the same actions on one object, and take that object's
+fields: `add_task`, `add_person` and `update_task` on tasks and people, and
+`add_note` adds an interaction of type note.
 
 ## Trying the plugin
 

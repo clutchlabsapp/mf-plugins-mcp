@@ -5,7 +5,7 @@ Feature: An assistant changes tasks with update_task
   Background:
     Given I am logged in as the administrator
     And the plugin is turned on
-    And the endpoint "Look things up, add tasks and notes, and change tasks" is turned on
+    And the endpoint "Look things up, add, change and delete records" is turned on
     And the assistant has an API token for "Administrator"
 
   Scenario: The assistant moves a task to In Progress
@@ -28,13 +28,26 @@ Feature: An assistant changes tasks with update_task
       | Priority | High                 |
       | Notes    | Ask about the budget |
 
-  Scenario: A status MissionFlow doesn't have is refused
+  Scenario: A status given by its label is saved
+    When the assistant adds the task "Call the funder"
+    And the assistant changes the task "Call the funder":
+      | status | In Progress |
+    Then the task "Call the funder" shows:
+      | Status | In Progress |
+
+  Scenario: A status MissionFlow doesn't have gets the choices to ask the user about
     When the assistant adds the task "Call the funder"
     And the assistant changes the task "Call the funder":
       | status | started |
-    Then the assistant is told "started is not a valid value for Status"
+    Then the assistant is told "started is not a valid value for Status. Ask the user to choose one of these. Status: Open (open), In Progress (inProgress), Waiting (waiting), Done (done), Cancelled (cancelled)"
     And the task "Call the funder" shows:
       | Status | Open |
+
+  Scenario: A priority MissionFlow doesn't have gets the choices to ask the user about
+    When the assistant adds the task "Call the funder"
+    And the assistant changes the task "Call the funder":
+      | priority | urgent |
+    Then the assistant is told "urgent is not a valid value for Priority. Ask the user to choose one of these. Priority: Low (low), Normal (normal), High (high)"
 
   Scenario: Nothing to change is refused
     When the assistant adds the task "Call the funder"
@@ -50,13 +63,20 @@ Feature: An assistant changes tasks with update_task
   Scenario: Only the endpoint that can change records offers update_task
     Given the endpoint "Look things up" is turned on
     Then the endpoint "Look things up" offers these tools:
-      | find_person  |
-      | read_record  |
-      | list_records |
-    And the endpoint "Look things up, add tasks and notes, and change tasks" offers these tools:
-      | find_person  |
-      | read_record  |
-      | list_records |
-      | add_task     |
-      | update_task  |
-      | add_note     |
+      | list_objects    |
+      | describe_object |
+      | read_record     |
+      | list_records    |
+      | find_person     |
+    And the endpoint "Look things up, add, change and delete records" offers these tools:
+      | list_objects    |
+      | describe_object |
+      | read_record     |
+      | list_records    |
+      | find_person     |
+      | create_record   |
+      | update_record   |
+      | add_task        |
+      | add_person      |
+      | add_note        |
+      | update_task     |
