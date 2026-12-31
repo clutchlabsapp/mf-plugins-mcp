@@ -61,6 +61,7 @@ Feature: An assistant changes tasks with update_task
     Then the assistant is told "Record not found"
 
   Scenario: Only the endpoint that can change records offers update_task
+    Given the endpoint "Look things up" is turned on
     Then the endpoint "Look things up" offers these tools:
       | list_objects    |
       | describe_object |

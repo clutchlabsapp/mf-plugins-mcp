@@ -29,13 +29,13 @@ Feature: An assistant uses any object the plugin may use
   Scenario: An object the plugin may not add to gets the objects it may
     When the assistant adds a "group" record:
       | name | River Valley |
-    Then the assistant is told "This plugin can't add records in group. Ask the user to choose one of these: People (person), Tasks (task), Interactions (interaction)"
+    Then the assistant is told "This plugin can't add records in group. Ask the user to choose one of these: Interaction (interaction), Person (person), Task (task)"
 
   Scenario: A field that can't be set gets the fields that can
     When the assistant adds a "task" record:
       | subject | Call the funder |
       | colour  | red             |
-    Then the assistant is told "colour can't be set on task. Ask the user to choose from these fields: Subject (subject)"
+    Then the assistant is told "colour can't be set on task. Ask the user to choose from these fields: Subject (subject), Status (status), Priority (priority), Due Date (dueDate), Person (person), Group (group), Initiative (initiative), Notes (notes)"
 
   Scenario: delete_record is offered only once an administrator allows deleting
     Then the endpoint "Look things up, add, change and delete records" offers these tools:
