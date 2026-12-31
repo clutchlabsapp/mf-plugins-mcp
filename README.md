@@ -18,6 +18,11 @@ and last name. `add_task` can put a task in any initiative, and for a person if
 one is given. `update_task` can change a task's subject, status, priority, due
 date, notes, and person. Nothing can change any other record, or delete one.
 
+Choices such as a task's status or a person's type come from MissionFlow when
+the assistant asks, so they follow any changes an administrator makes. When a
+value isn't one of a field's choices, the assistant is told the choices, so it
+can ask the user which one they mean.
+
 ## Trying the plugin
 
 1. Publish this folder as its own git repository and tag it `v1.0.0`.

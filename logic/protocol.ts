@@ -38,7 +38,7 @@ export function answer(request: any, tools: Tool[]) {
         result: {
           protocolVersion: versions.includes(params?.protocolVersion) ? params.protocolVersion : versions[0],
           capabilities: { tools: {} },
-          serverInfo: { name: "MissionFlow", version: "1.3.0" },
+          serverInfo: { name: "MissionFlow", version: "1.2.2" },
         },
       })
     case "ping":

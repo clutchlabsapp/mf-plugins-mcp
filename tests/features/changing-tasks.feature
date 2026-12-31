@@ -28,13 +28,26 @@ Feature: An assistant changes tasks with update_task
       | Priority | High                 |
       | Notes    | Ask about the budget |
 
-  Scenario: A status MissionFlow doesn't have is refused
+  Scenario: A status given by its label is saved
+    When the assistant adds the task "Call the funder"
+    And the assistant changes the task "Call the funder":
+      | status | In Progress |
+    Then the task "Call the funder" shows:
+      | Status | In Progress |
+
+  Scenario: A status MissionFlow doesn't have gets the choices to ask the user about
     When the assistant adds the task "Call the funder"
     And the assistant changes the task "Call the funder":
       | status | started |
-    Then the assistant is told "started is not a valid value for Status"
+    Then the assistant is told "started is not a valid value for Status. Ask the user to choose one of these. Status: Open (open), In Progress (inProgress), Waiting (waiting), Done (done), Cancelled (cancelled)"
     And the task "Call the funder" shows:
       | Status | Open |
+
+  Scenario: A priority MissionFlow doesn't have gets the choices to ask the user about
+    When the assistant adds the task "Call the funder"
+    And the assistant changes the task "Call the funder":
+      | priority | urgent |
+    Then the assistant is told "urgent is not a valid value for Priority. Ask the user to choose one of these. Priority: Low (low), Normal (normal), High (high)"
 
   Scenario: Nothing to change is refused
     When the assistant adds the task "Call the funder"

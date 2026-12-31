@@ -34,6 +34,14 @@ Feature: An assistant adds people with add_person
       | Primary Group      | River Valley                   |
       | Notes              | Rides the bus                    |
 
+  Scenario: A type MissionFlow doesn't have gets the choices to ask the user about
+    When the assistant adds a person:
+      | firstName    | Robin |
+      | lastName     | Alder |
+      | doNotContact | true  |
+      | personType   | donor |
+    Then the assistant is told "donor is not a valid value for Type. Ask the user to choose one of these. Type: Supporter (supporter), Volunteer (volunteer), Staff (staff), Board Member (board), Program Participant (participant), Other (other)"
+
   Scenario: A person with no way to be reached is refused
     When the assistant adds a person:
       | firstName | Robin |
